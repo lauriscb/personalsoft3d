@@ -240,7 +240,7 @@ const STATES = [
   { x: -2.1, y: -0.3, s: 0.8, d: 0.16, f: 1.6, ry: 0.5 },
   { x: 0.9, y: 0.2, s: 0.9, d: 0.08, f: 0.9, ry: -0.6 },
   { x: 2.4, y: -0.5, s: 0.75, d: 0.2, f: 2.0, ry: -0.95 },
-  { x: 0, y: -1.25, s: 1.0, d: 0.14, f: 1.3, ry: 0.25 },
+  { x: 2.7, y: -0.5, s: 0.7, d: 0.14, f: 1.3, ry: 0.25 },
   { x: 1.6, y: -0.8, s: 0.8, d: 0.12, f: 1.4, ry: -0.3 },
 ];
 const state = { ...STATES[0] };
@@ -412,10 +412,12 @@ function initScrollAnimations() {
   });
 
   // Manifiesto: palabras se iluminan con el scroll
-  gsap.to('.manifesto__text .w', {
+  document.querySelectorAll('.manifesto__text').forEach((el) => gsap.to(el.querySelectorAll('.w'), {
     opacity: 1, stagger: 0.05, ease: 'none',
-    scrollTrigger: { trigger: '.manifesto__text', start: 'top 80%', end: 'bottom 45%', scrub: true },
-  });
+    scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true },
+  }));
+  gsap.from('.pillar', { y: 60, opacity: 0, stagger: 0.12, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.gc__pillars', start: 'top 85%' } });
+  gsap.from('.gc__motto', { yPercent: 40, opacity: 0, duration: 1.2, ease: 'power4.out', scrollTrigger: { trigger: '.gc__outro', start: 'top 85%' } });
 
   // Contadores
   document.querySelectorAll('[data-count]').forEach((el) => {
