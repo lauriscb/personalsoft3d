@@ -283,7 +283,19 @@ addEventListener('touchmove', (e) => {
   drag.vy = dx * 4.5; drag.vx = dy * 2.5;
   mouse.x = (p.clientX / innerWidth) * 2 - 1; mouse.y = -(p.clientY / innerHeight) * 2 + 1;
 }, { passive: true });
-addEventListener('touchend', () => { drag.active = false; mouse.x = 0; mouse.y = 0; }, { passive: true });
+function lightAt(x, y) {
+  spot.style.setProperty('--x', `${x}px`);
+  spot.style.setProperty('--y', `${y}px`);
+  ghosts.forEach((g) => {
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--gx', `${x - r.left}px`);
+    g.style.setProperty('--gy', `${y - r.top}px`);
+  });
+}
+// El dedo es el reflector en móvil
+addEventListener('touchstart', (e) => { const p = e.touches[0]; lightAt(p.clientX, p.clientY); spot.classList.add('is-on'); }, { passive: true });
+addEventListener('touchmove', (e) => { const p = e.touches[0]; lightAt(p.clientX, p.clientY); }, { passive: true });
+addEventListener('touchend', () => { drag.active = false; mouse.x = 0; mouse.y = 0; spot.classList.remove('is-on'); }, { passive: true });
 // Escritorio: mover el mouse hace lo mismo que el dedo (gira con inercia), sin necesidad de clic
 let mLast = null;
 addEventListener('pointermove', (e) => {

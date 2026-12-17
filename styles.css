@@ -342,7 +342,11 @@ body { background: radial-gradient(120% 80% at 70% 0%, #13203a 0%, var(--bg) 55%
     rgba(120,200,255,.10) 0%, rgba(0,0,0,0) 45%, rgba(3,5,10,.45) 100%);
   transition: opacity .6s; }
 body.is-loading .spot { opacity: 0; }
-@media (hover: none), (pointer: coarse) { .spot { display: none; } }
+/* Táctil: el dedo es el reflector; aparece al tocar y se desvanece al soltar */
+@media (hover: none), (pointer: coarse) {
+  .spot { opacity: 0; transition: opacity .5s; }
+  .spot.is-on { opacity: 1; }
+}
 
 
 /* ---------- Game Changers: sección de concepto ---------- */
