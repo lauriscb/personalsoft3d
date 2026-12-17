@@ -166,8 +166,25 @@ const sat = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 16), new THREE.Me
 rings.add(sat);
 rings.position.x = CIRCLE_OFFSET;
 
+/* Reflector: el círculo del logo proyecta un haz de luz (del backstage al centro) */
+const BEAM_H = 7;
+const beamGeo = new THREE.ConeGeometry(2.4, BEAM_H, 64, 1, true);
+beamGeo.translate(0, -BEAM_H / 2, 0); // vértice en el centro del círculo
+const beamUniforms = { uOpacity: { value: 0 } };
+const beam = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
+  uniforms: beamUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  vertexShader: `varying float vH; varying vec3 vN; varying vec3 vV;
+    void main(){ vH = -position.y / ${BEAM_H.toFixed(1)}; vec4 mv = modelViewMatrix * vec4(position,1.);
+      vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform float uOpacity; varying float vH; varying vec3 vN; varying vec3 vV;
+    void main(){ float edge = pow(abs(dot(vN, vV)), 1.5);
+      float a = (1. - smoothstep(0., 1., vH)) * edge * uOpacity;
+      gl_FragColor = vec4(vec3(.45,.75,1.), a); }`,
+}));
+beam.position.x = CIRCLE_OFFSET;
+
 const logo = new THREE.Group();
-logo.add(blob, rings);
+logo.add(beam, blob, rings);
 const hero = new THREE.Group();
 hero.add(logo);
 scene.add(hero);
@@ -224,12 +241,12 @@ const PALETTES = [
 ];
 // ry: giro del símbolo. Con ±π/2 se ve "de frente" y se vuelve un círculo (la "O" del logo)
 const STATES = [
-  { x: 1.75, y: 0.15, s: 1.0, d: 0.10, f: 1.1, ry: -0.45 },
-  { x: -2.1, y: -0.3, s: 0.8, d: 0.16, f: 1.6, ry: 0.5 },
-  { x: 0.9, y: 0.2, s: 0.9, d: 0.08, f: 0.9, ry: -0.6 },
-  { x: 2.4, y: -0.5, s: 0.75, d: 0.2, f: 2.0, ry: -0.95 },
-  { x: 0, y: -1.25, s: 1.0, d: 0.14, f: 1.3, ry: 0.25 },
-  { x: 1.6, y: -0.8, s: 0.8, d: 0.12, f: 1.4, ry: -0.3 },
+  { x: 1.75, y: 0.15, s: 1.0, d: 0.10, f: 1.1, ry: -0.45, beam: 0.22 },
+  { x: -2.1, y: -0.3, s: 0.8, d: 0.16, f: 1.6, ry: 0.5, beam: 0.1 },
+  { x: 0.9, y: 0.2, s: 0.9, d: 0.08, f: 0.9, ry: -0.6, beam: 0.08 },
+  { x: 2.4, y: -0.5, s: 0.75, d: 0.2, f: 2.0, ry: -0.95, beam: 0.3 },
+  { x: 0, y: -1.25, s: 1.0, d: 0.14, f: 1.3, ry: 0.25, beam: 0.25 },
+  { x: 1.6, y: -0.8, s: 0.8, d: 0.12, f: 1.4, ry: -0.3, beam: 0.2 },
 ];
 const state = { ...STATES[0] };
 const mobileFactor = () => (innerWidth < 860 ? 0.12 : 1);
@@ -255,7 +272,16 @@ function goToScene(i) {
 
 /* ---------- Mouse ---------- */
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+const spot = document.getElementById('spot');
+const ghosts = document.querySelectorAll('.ghost');
 addEventListener('pointermove', (e) => {
+  spot.style.setProperty('--x', `${e.clientX}px`);
+  spot.style.setProperty('--y', `${e.clientY}px`);
+  ghosts.forEach((g) => {
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--gx', `${e.clientX - r.left}px`);
+    g.style.setProperty('--gy', `${e.clientY - r.top}px`);
+  });
   mouse.x = (e.clientX / innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / innerHeight) * 2 + 1;
 });
@@ -293,6 +319,9 @@ function tick() {
   rings.rotation.x = mouse.sy * 0.3;
   sat.position.set(Math.cos(t * 0.9) * 1.55, Math.sin(t * 0.9) * 0.45, Math.sin(t * 0.9) * 0.9);
 
+  beam.rotation.z = 0.9 + Math.sin(t * 0.45) * 0.35 + mouse.sx * 0.3;   // barre como un reflector
+  beam.rotation.x = -0.5 + mouse.sy * 0.3;
+  beamUniforms.uOpacity.value += (state.beam - beamUniforms.uOpacity.value) * 0.05;
   camera.position.x += (mouse.sx * 0.4 - camera.position.x) * 0.04;
   camera.position.y += (mouse.sy * 0.3 - camera.position.y) * 0.04;
   camera.lookAt(0, 0, 0);
@@ -363,7 +392,28 @@ document.querySelectorAll('.split-chars').forEach((el) => {
     .map((w) => `<span class="wd">${[...w].map((c) => `<span class="c">${c}</span>`).join('')}</span>`).join(' ');
 });
 
+// Rayos X: el círculo de revelado nace donde entra el cursor; en táctil, toque
+document.querySelectorAll('.xray').forEach((c) => {
+  c.addEventListener('pointermove', (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+    c.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+  });
+  if (isTouch) c.addEventListener('click', () => c.classList.toggle('is-open'));
+});
+
 function initScrollAnimations() {
+  // El marcador: "antes" se apaga, "hoy" se enciende
+  gsap.timeline({ scrollTrigger: { trigger: '#board', start: 'top 75%', end: 'top 30%', scrub: true } })
+    .fromTo('.board__side:first-child', { opacity: 1 }, { opacity: 0.35, ease: 'none' }, 0)
+    .fromTo('.board__side--after', { opacity: 0.15, scale: 0.92, filter: 'brightness(.3)' }, { opacity: 1, scale: 1, filter: 'brightness(1)', ease: 'none' }, 0)
+    .fromTo('.board__arrow', { xPercent: -60, opacity: 0 }, { xPercent: 0, opacity: 1, ease: 'none' }, 0);
+
+  // Cartas: entran desde la sombra; en táctil se iluminan con el scroll
+  gsap.from('.player', { y: 80, opacity: 0, stagger: 0.12, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.players', start: 'top 85%' } });
+  if (isTouch) document.querySelectorAll('.player').forEach((p) =>
+    ScrollTrigger.create({ trigger: p, start: 'top 65%', end: 'bottom 35%', toggleClass: 'is-lit' }));
+
   // Títulos con líneas enmascaradas (fuera del hero)
   document.querySelectorAll('.big-title, .contact__title').forEach((title) => {
     gsap.from(title.querySelectorAll('.word'), {
@@ -418,7 +468,7 @@ function initScrollAnimations() {
     yPercent: 120, opacity: 0, rotateX: -90, stagger: 0.035, duration: 1, ease: 'back.out(1.6)',
     scrollTrigger: { trigger: '.talent__title', start: 'top 80%' },
   });
-  gsap.from(['.talent__lead', '.talent .btn'], { y: 40, opacity: 0, stagger: 0.15, duration: 1, scrollTrigger: { trigger: '.talent__lead', start: 'top 90%' } });
+  gsap.from('.talent__lead', { y: 40, opacity: 0, stagger: 0.15, duration: 1, scrollTrigger: { trigger: '.talent__lead', start: 'top 90%' } });
 
   // Orb de contacto
   gsap.from('.contact__orb', { scale: 0, rotate: -90, duration: 1.4, ease: 'elastic.out(1, .5)', scrollTrigger: { trigger: '.contact__orb', start: 'top 95%' } });
