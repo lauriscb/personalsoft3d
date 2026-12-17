@@ -268,6 +268,22 @@ function goToScene(i) {
 /* ---------- Mouse ---------- */
 const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: 0, py: 0 };
 const fluid = { speed: 0, sq: 0, vel: 0, flow: 0 };
+/* Táctil: arrastrar el dedo gira el logo (con inercia) y lo deforma como fluido.
+   Los listeners son pasivos, así que el scroll vertical sigue funcionando. */
+const drag = { active: false, lx: 0, ly: 0, ry: 0, rx: 0, vy: 0, vx: 0 };
+addEventListener('touchstart', (e) => {
+  const p = e.touches[0]; drag.active = true; drag.lx = p.clientX; drag.ly = p.clientY;
+  mouse.x = (p.clientX / innerWidth) * 2 - 1; mouse.y = -(p.clientY / innerHeight) * 2 + 1;
+  mouse.px = mouse.x; mouse.py = mouse.y;
+}, { passive: true });
+addEventListener('touchmove', (e) => {
+  const p = e.touches[0];
+  const dx = (p.clientX - drag.lx) / innerWidth, dy = (p.clientY - drag.ly) / innerHeight;
+  drag.lx = p.clientX; drag.ly = p.clientY;
+  drag.vy = dx * 4.5; drag.vx = dy * 2.5;
+  mouse.x = (p.clientX / innerWidth) * 2 - 1; mouse.y = -(p.clientY / innerHeight) * 2 + 1;
+}, { passive: true });
+addEventListener('touchend', () => { drag.active = false; mouse.x = 0; mouse.y = 0; }, { passive: true });
 const ndc = new THREE.Vector3();
 const spot = document.getElementById('spot');
 const ghosts = document.querySelectorAll('.ghost');
@@ -329,11 +345,22 @@ function tick() {
 
   const mf = mobileFactor();
   const mobile = innerWidth < 860;
-  hero.position.x = state.x * mf + mouse.sx * 0.25;
-  hero.position.y = (mobile ? 2.0 + state.y * 0.1 : state.y) + mouse.sy * 0.2 + Math.sin(t * 0.8) * 0.05;
-  hero.scale.setScalar(state.s * (mobile ? 0.5 : 1));
-  logo.rotation.y = state.ry + Math.sin(t * 0.35) * 0.18 + mouse.sx * 0.45;
-  logo.rotation.x = mouse.sy * -0.35 + Math.sin(t * 0.25) * 0.06;
+  // inercia del arrastre táctil
+  drag.ry += drag.vy; drag.rx += drag.vx;
+  drag.vy *= 0.93; drag.vx *= 0.93;
+  if (!drag.active) drag.rx *= 0.96; // vuelve suave a su inclinación
+  if (mobile) {
+    // móvil: el logo queda fijo en el centro de la pantalla
+    hero.position.x = mouse.sx * 0.15;
+    hero.position.y = mouse.sy * 0.15 + Math.sin(t * 0.8) * 0.05;
+    hero.scale.setScalar(0.62);
+  } else {
+    hero.position.x = state.x * mf + mouse.sx * 0.25;
+    hero.position.y = state.y + mouse.sy * 0.2 + Math.sin(t * 0.8) * 0.05;
+    hero.scale.setScalar(state.s);
+  }
+  logo.rotation.y = state.ry + Math.sin(t * 0.35) * 0.18 + mouse.sx * 0.45 + drag.ry;
+  logo.rotation.x = mouse.sy * -0.35 + Math.sin(t * 0.25) * 0.06 + drag.rx;
   rings.rotation.z = t * 0.12;
   rings.rotation.x = mouse.sy * 0.3;
   sat.position.set(Math.cos(t * 0.9) * 1.55, Math.sin(t * 0.9) * 0.45, Math.sin(t * 0.9) * 0.9);
