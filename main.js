@@ -270,7 +270,13 @@ const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: 0, py: 0 };
 const fluid = { speed: 0, sq: 0, vel: 0, flow: 0 };
 const ndc = new THREE.Vector3();
 const spot = document.getElementById('spot');
+const ghosts = document.querySelectorAll('.ghost');
 addEventListener('pointermove', (e) => {
+  ghosts.forEach((g) => {
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--gx', `${e.clientX - r.left}px`);
+    g.style.setProperty('--gy', `${e.clientY - r.top}px`);
+  });
   spot.style.setProperty('--x', `${e.clientX}px`);
   spot.style.setProperty('--y', `${e.clientY}px`);
 });
@@ -455,9 +461,9 @@ function initScrollAnimations() {
   });
 
   // Talento: letras en ola
-  gsap.from('.clients li', { y: 50, opacity: 0, stagger: 0.07, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.clients', start: 'top 88%' } });
-  if (isTouch) document.querySelectorAll('.clients li').forEach((li) =>
-    ScrollTrigger.create({ trigger: li, start: 'top 60%', end: 'bottom 40%', toggleClass: 'is-lit' }));
+  gsap.from(['.gc__def', '.clients-panel'], { y: 80, opacity: 0, duration: 1.2, ease: 'power3.out', stagger: 0.1,
+    scrollTrigger: { trigger: '.gc__def', start: 'top 85%' } });
+  gsap.from('.gc__title', { yPercent: 30, opacity: 0, duration: 1.3, ease: 'power4.out', scrollTrigger: { trigger: '.gc__title', start: 'top 85%' } });
   gsap.from('.talent__title .c', {
     yPercent: 120, opacity: 0, rotateX: -90, stagger: 0.035, duration: 1, ease: 'back.out(1.6)',
     scrollTrigger: { trigger: '.talent__title', start: 'top 80%' },
