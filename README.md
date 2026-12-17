@@ -1,6 +1,6 @@
 # personalsoft3d
 
-Concepto de sitio web interactivo 3D para **PersonalSoft**, con el territorio creativo **Invisible Game Changers** (*Game Changers, a la vista*).
+Concepto de sitio web interactivo 3D para **PersonalSoft**, *We make it happen*, con una sección **Game Changers**, la onda del logo como fluido no newtoniano y el cursor como reflector.
 
 ![Hero](previews/preview-hero.png)
 
