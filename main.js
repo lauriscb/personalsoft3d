@@ -351,8 +351,8 @@ function tick() {
   if (!drag.active) drag.rx *= 0.96; // vuelve suave a su inclinación
   if (mobile) {
     // móvil: el logo queda fijo en el centro de la pantalla
-    hero.position.x = mouse.sx * 0.15;
-    hero.position.y = mouse.sy * 0.15 + Math.sin(t * 0.8) * 0.05;
+    hero.position.x = 0;
+    hero.position.y = -0.6 + Math.sin(t * 0.8) * 0.05;  // centro visual de la pantalla
     hero.scale.setScalar(0.62);
   } else {
     hero.position.x = state.x * mf + mouse.sx * 0.25;
@@ -488,8 +488,8 @@ function initScrollAnimations() {
   });
 
   // Talento: letras en ola
-  gsap.from(['.gc__def', '.clients-panel'], { y: 80, opacity: 0, duration: 1.2, ease: 'power3.out', stagger: 0.1,
-    scrollTrigger: { trigger: '.gc__def', start: 'top 85%' } });
+  gsap.from('.clients-panel', { y: 80, opacity: 0, duration: 1.2, ease: 'power3.out', stagger: 0.1,
+    scrollTrigger: { trigger: '.clients-panel', start: 'top 85%' } });
   gsap.from('.gc__title', { yPercent: 30, opacity: 0, duration: 1.3, ease: 'power4.out', scrollTrigger: { trigger: '.gc__title', start: 'top 85%' } });
   gsap.from('.talent__title .c', {
     yPercent: 120, opacity: 0, rotateX: -90, stagger: 0.035, duration: 1, ease: 'back.out(1.6)',
