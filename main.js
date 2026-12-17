@@ -284,6 +284,16 @@ addEventListener('touchmove', (e) => {
   mouse.x = (p.clientX / innerWidth) * 2 - 1; mouse.y = -(p.clientY / innerHeight) * 2 + 1;
 }, { passive: true });
 addEventListener('touchend', () => { drag.active = false; mouse.x = 0; mouse.y = 0; }, { passive: true });
+// Escritorio: mover el mouse hace lo mismo que el dedo (gira con inercia), sin necesidad de clic
+let mLast = null;
+addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  if (mLast) {
+    const dx = (e.clientX - mLast.x) / innerWidth, dy = (e.clientY - mLast.y) / innerHeight;
+    drag.vy = dx * 4.5; drag.vx = dy * 2.5;
+  }
+  mLast = { x: e.clientX, y: e.clientY };
+});
 const ndc = new THREE.Vector3();
 const spot = document.getElementById('spot');
 const ghosts = document.querySelectorAll('.ghost');
