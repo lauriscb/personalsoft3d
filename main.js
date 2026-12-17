@@ -455,9 +455,9 @@ function initScrollAnimations() {
   });
 
   // Talento: letras en ola
-  gsap.from('.player', { y: 80, opacity: 0, stagger: 0.12, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.players', start: 'top 85%' } });
-  if (isTouch) document.querySelectorAll('.player').forEach((p) =>
-    ScrollTrigger.create({ trigger: p, start: 'top 65%', end: 'bottom 35%', toggleClass: 'is-lit' }));
+  gsap.from('.clients li', { y: 50, opacity: 0, stagger: 0.07, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.clients', start: 'top 88%' } });
+  if (isTouch) document.querySelectorAll('.clients li').forEach((li) =>
+    ScrollTrigger.create({ trigger: li, start: 'top 60%', end: 'bottom 40%', toggleClass: 'is-lit' }));
   gsap.from('.talent__title .c', {
     yPercent: 120, opacity: 0, rotateX: -90, stagger: 0.035, duration: 1, ease: 'back.out(1.6)',
     scrollTrigger: { trigger: '.talent__title', start: 'top 80%' },
